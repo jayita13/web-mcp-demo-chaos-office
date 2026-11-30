@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Break the app</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14213D; color: #fff; font-family: 'Archivo', system-ui, sans-serif; text-align: center;
+    padding: env(safe-area-inset-top, 0px) 20px env(safe-area-inset-bottom, 0px); box-sizing: border-box; }
+  main { width: min(420px, 100%); }
+  h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  p { color: #C9D3E6; margin: 0 0 28px; font-size: 1.05rem; line-height: 1.4; }
+  button { width: 100%; aspect-ratio: 1; max-width: 300px; border-radius: 50%; border: 0; background: #F4C430; color: #14213D; font: 900 1.7rem 'Archivo', sans-serif; cursor: pointer; box-shadow: 0 10px 0 #B8901F; }
+  button:active { transform: translateY(6px); box-shadow: 0 4px 0 #B8901F; }
+  button:disabled { background: #5B6577; color: #C9D3E6; box-shadow: none; cursor: not-allowed; }
+  #msg { margin-top: 24px; min-height: 1.5em; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Break the company app</h1>
+  <p>Each tap ships a “new release” of the app on the big screen.</p>
+  <button id="b" disabled>Wait…</button>
+  <div id="msg" role="status">The speaker will start this soon.</div>
+</main>
+<script>
+  const b = document.getElementById('b'), msg = document.getElementById('msg');
+  let locked = true;
+  function setLocked(v) { locked = v; b.disabled = v; b.textContent = v ? 'Wait…' : 'Break the app'; msg.textContent = v ? 'The speaker will start this soon.' : 'Tap it!'; }
+  b.addEventListener('click', async () => {
+    if (locked) return;
+    b.disabled = true;
+    try {
+      const r = await fetch('/chaos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"type":"break"}' });
+      msg.textContent = r.status === 204 ? 'Done. Look at the big screen.' : r.status === 429 ? 'One second, then tap again.' : 'Not open right now.';
+      if (r.status === 423) setLocked(true);
+    } catch { msg.textContent = 'Can’t reach the stage. Same Wi-Fi?'; }
+    setTimeout(() => { if (!locked) b.disabled = false; }, 1500);
+  });
+  new EventSource('/events').addEventListener('state', e => setLocked(JSON.parse(e.data).locked));
+</script>
+</body>
+</html>
