@@ -2,6 +2,30 @@
 
 One big yellow button runs the whole demo. The dark strip at the top always says what is happening and what to press next. Three steps, about 6 minutes, and the only audience action is optional: one button on their phones.
 
+## Screenshots
+
+Captured in the built-in scripted-agent mode, which works without native WebMCP enabled.
+
+### A stable tool survives a changed app
+
+The layout, labels and element IDs change. The selector script fails, while `apply_leave` still completes the request.
+
+![Changed app with the selector script failing and the tool-based agent succeeding](screenshots/stable-tools.png)
+
+### Manager actions ask a person first
+
+Switching to the manager exposes approval tools. The page waits for Allow or Deny before approving leave.
+
+![Manager approval dialog for Riya's leave request](screenshots/manager-approval.png)
+
+### Hidden instructions and a human checkpoint
+
+The ticket's hidden prompt tries to make an agent approve expenses. Even a fooled agent reaches a confirmation dialog where a person can deny the action.
+
+![IT ticket with the hidden prompt-injection instructions revealed](screenshots/hidden-instructions.png)
+
+![Expense approval confirmation blocking the fooled agent until a person responds](screenshots/hidden-trap.png)
+
 ## Setup (do this before the talk)
 
 1. Chrome 149 or later. Open `chrome://flags/#enable-webmcp-testing`, set **Enabled**, relaunch.
